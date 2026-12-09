@@ -1,0 +1,7 @@
+{
+  "name": "app-drawer",
+  "private": true,
+  "type": "module",
+  "scripts": { "lock": "node lock.mjs" },
+  "devDependencies": { "staticrypt": "3.5.4" }
+}

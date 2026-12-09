@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>앱 서랍</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="pwa/icon-192.png">
+<link rel="apple-touch-icon" href="pwa/icon-180.png">
+<meta name="theme-color" content="#FBF9F2">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="앱 서랍">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#FBF9F2;
+    --paper:#FFFFFF;
+    --ink:#2F3B33;
+    --ink-soft:#6B776E;
+    --line:#E6E2D6;
+    --mint:#A6DCB8;
+    --leaf:#C9E7AE;
+    --butter:#F6E3A3;
+    --rose:#F3BEBE;
+    --tile:200px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:"Pretendard",-apple-system,"Malgun Gothic",sans-serif;
+    background:var(--cream);color:var(--ink);
+    overflow:hidden;user-select:none;-webkit-user-select:none;
+  }
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+
+  /* ---------- 홈 ---------- */
+  #home{height:100%;display:grid;grid-template-rows:auto 1fr auto auto}
+
+  .top{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:22px 36px 0;
+  }
+  .brand{display:flex;align-items:center;gap:12px}
+  .mark{width:46px;height:46px;flex:0 0 46px}
+  .word{display:flex;flex-direction:column;line-height:1}
+  .logo{font-family:"Archivo Black","Pretendard",sans-serif;font-size:25px;letter-spacing:-.01em;font-style:italic;color:var(--ink)}
+  .logo span{color:transparent;-webkit-text-stroke:1.6px var(--ink);margin-left:3px}
+  .brand h1{font-size:13px;font-weight:600;color:var(--ink-soft);margin-top:5px;letter-spacing:.02em}
+
+  /* 부팅 화면 */
+  #boot{position:fixed;inset:0;background:var(--cream);z-index:50;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:18px;transition:opacity .4s}
+  #boot.out{opacity:0;pointer-events:none}
+  #boot svg{width:110px;height:110px}
+  #boot svg rect.d{transform-box:fill-box;transform-origin:left center;animation:slide .5s cubic-bezier(.2,.9,.3,1.2) both}
+  #boot svg rect.d:nth-of-type(3){animation-delay:.12s}
+  #boot svg rect.d:nth-of-type(4){animation-delay:.24s}
+  #boot .logo{font-size:38px;animation:rise .5s .35s both}
+  @keyframes slide{from{transform:translateX(-40%);opacity:0}to{transform:none;opacity:1}}
+  @keyframes rise{from{transform:translateY(10px);opacity:0}to{transform:none;opacity:1}}
+  .clock{text-align:right;line-height:1.15}
+  .clock b{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}
+  .clock small{display:block;font-size:13px;color:var(--ink-soft)}
+
+  .shelf{display:flex;flex-direction:column;justify-content:center;min-height:0}
+  .shelf-label{padding:0 40px 10px;font-size:15px;color:var(--ink-soft);font-weight:600}
+  .shelf-label b{color:var(--ink)}
+  .row{
+    display:flex;gap:22px;overflow-x:auto;overflow-y:visible;
+    padding:14px 40px 22px;scroll-behavior:smooth;scrollbar-width:none;
+  }
+  .row::-webkit-scrollbar{display:none}
+
+  .tile{flex:0 0 var(--tile);display:flex;flex-direction:column;gap:10px;outline:none;position:relative}
+  .art{
+    width:var(--tile);height:var(--tile);border-radius:22%;position:relative;
+    display:flex;align-items:center;justify-content:center;overflow:hidden;
+    box-shadow:0 1px 2px rgba(47,59,51,.10),0 6px 16px rgba(47,59,51,.10);
+    outline:4px solid transparent;outline-offset:5px;
+    transition:transform .14s ease,outline-color .14s ease;
+  }
+  .art,.folder,.info,.vbar button,.vbar a,.bottom .acts button,.bottom .acts a{cursor:pointer}
+  .art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+  .art .emoji{font-size:calc(var(--tile)*.48);line-height:1;filter:drop-shadow(0 4px 6px rgba(47,59,51,.18))}
+  .art .letter{font-size:calc(var(--tile)*.44);font-weight:800;color:rgba(47,59,51,.78)}
+  .art::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(47,59,51,.08);pointer-events:none}
+  .tile.sel .art{outline-color:var(--ink);transform:translateY(-4px)}
+  .tile .name{font-size:17px;font-weight:700;line-height:1.3;word-break:keep-all;padding:0 2px;margin-top:4px}
+  .tile .meta{font-size:13px;color:var(--ink-soft);padding:0 2px}
+  .info{
+    position:absolute;top:9%;right:9%;width:13%;height:13%;min-width:22px;min-height:22px;padding:0;z-index:2;
+    display:flex;align-items:center;justify-content:center;
+    filter:drop-shadow(0 0 2px rgba(255,255,255,.9));
+    opacity:.85;transition:opacity .12s,transform .12s;
+  }
+  .info svg{width:100%;height:100%}
+  .info:hover{opacity:1;transform:scale(1.08)}
+
+  .empty{
+    margin:0 40px;padding:40px;border:2px dashed var(--line);border-radius:10px;
+    color:var(--ink-soft);font-size:16px;line-height:1.7;max-width:640px;background:var(--paper);
+  }
+  .empty b{color:var(--ink)}
+
+  /* 폴더 독 */
+  .dock{display:flex;justify-content:center;gap:26px;padding:6px 20px 18px;flex-wrap:wrap}
+  .folder{display:flex;flex-direction:column;align-items:center;gap:7px;outline:none}
+  .folder .dot{
+    width:70px;height:70px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;font-size:30px;
+    border:3px solid transparent;background:var(--paper);
+    box-shadow:0 0 0 1px rgba(47,59,51,.1);
+    transition:transform .12s;
+  }
+  .folder span{font-size:14px;font-weight:600;color:var(--ink-soft)}
+  .folder.on .dot{border-color:var(--ink)}
+  .folder.on span{color:var(--ink)}
+  .folder.kf .dot{transform:scale(1.08);outline:3px dashed var(--ink);outline-offset:3px}
+  .folder .count{font-size:11px;color:var(--ink-soft);margin-top:-5px}
+
+  .bottom{
+    display:flex;justify-content:space-between;align-items:center;
+    border-top:2px solid var(--line);padding:10px 30px;font-size:13px;color:var(--ink-soft);
+  }
+  .bottom .keys kbd{
+    display:inline-block;border:1.5px solid var(--line);border-bottom-width:3px;border-radius:5px;
+    padding:0 6px;margin:0 2px;font-family:inherit;font-size:12px;color:var(--ink);background:var(--paper)
+  }
+  .bottom .acts{display:flex;gap:8px}
+  .bottom .acts button,.bottom .acts a{
+    padding:6px 12px;border-radius:6px;border:1.5px solid var(--line);background:var(--paper);
+    font-size:13px;color:var(--ink);text-decoration:none
+  }
+  .bottom .acts button:hover,.bottom .acts a:hover{background:var(--leaf)}
+
+  /* ---------- 앱 실행 화면 ---------- */
+  #viewer{position:fixed;inset:0;display:none;flex-direction:column;background:var(--cream);z-index:10}
+  #viewer.show{display:flex}
+  .vbar{
+    height:46px;flex:0 0 46px;display:flex;align-items:center;gap:8px;padding:0 10px;
+    border-bottom:2px solid var(--line);background:var(--paper);
+  }
+  .vbar button,.vbar a{
+    height:32px;padding:0 12px;border-radius:6px;display:flex;align-items:center;gap:6px;
+    font-size:14px;font-weight:600;color:var(--ink);text-decoration:none;
+  }
+  .vbar .home{background:var(--mint)}
+  .vbar button:hover,.vbar a:hover{background:var(--butter)}
+  .vbar .vname{flex:1;font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:4px}
+  .vbar .vinfo{width:32px;padding:4px;justify-content:center;border-radius:50%}.vbar .vinfo svg{width:24px;height:24px}
+  #frame{flex:1;width:100%;border:0;background:#fff}
+  .vbar.hide{display:none}
+
+  /* ---------- 설명 팝업 ---------- */
+  #pop{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(47,59,51,.28);z-index:20}
+  #pop.show{display:flex}
+  .card{
+    width:min(420px,90vw);background:var(--paper);border-radius:12px;overflow:hidden;
+    border:2px solid var(--ink);
+  }
+  .card .head{display:flex;align-items:center;gap:14px;padding:18px 20px}
+  .card .head .ic{width:64px;height:64px;border-radius:22%;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:36px;flex:0 0 64px}
+  .card .head h2{font-size:19px;line-height:1.3;word-break:keep-all}
+  .card .head .fd{font-size:13px;color:var(--ink-soft);margin-top:3px}
+  .card .body{padding:4px 20px 20px;font-size:16px;line-height:1.6;white-space:pre-wrap;word-break:keep-all}
+  .card .body.none{color:var(--ink-soft)}
+  .card .foot{display:flex;gap:8px;padding:12px 20px;border-top:2px solid var(--line);background:var(--cream)}
+  .card .foot button{flex:1;height:42px;border-radius:7px;font-weight:700;font-size:15px}
+  .card .foot .go{background:var(--mint)}
+  .card .foot .cl{background:var(--paper);border:1.5px solid var(--line)}
+
+  .toast{position:fixed;left:50%;bottom:70px;transform:translateX(-50%);background:var(--ink);color:#fff;
+    padding:10px 16px;border-radius:8px;font-size:14px;display:none;z-index:30}
+
+  @media (max-width:700px){
+    :root{--tile:140px}
+    .top{padding:16px 18px 0}
+    .brand h1{font-size:18px}
+    .row{padding:12px 18px 18px;gap:14px}
+    .shelf-label{padding:0 18px 6px}
+    .art .emoji{font-size:58px}.art .letter{font-size:52px}
+    .info{width:30px;height:30px;font-size:16px;top:7px;right:7px}
+    .tile .name{font-size:15px}
+    .dock{gap:14px}
+    .folder .dot{width:56px;height:56px;font-size:24px}
+    .bottom .keys{display:none}
+    .empty{margin:0 18px;padding:24px}
+  }
+  @media (min-width:1400px){ :root{--tile:240px} }
+</style>
+</head>
+<body>
+<div id="boot">
+  <svg viewBox="0 0 64 64" aria-hidden="true">
+    <rect x="3" y="3" width="58" height="58" rx="14" fill="#2F3B33"/>
+    <rect class="d" x="13" y="15" width="38" height="9" rx="2" fill="#A6DCB8"/>
+    <rect class="d" x="13" y="27.5" width="38" height="9" rx="2" fill="#F6E3A3"/>
+    <rect class="d" x="13" y="40" width="38" height="9" rx="2" fill="#F3BEBE"/>
+  </svg>
+  <div class="logo">APP<span>DRAWER</span></div>
+</div>
+
+<div id="home">
+  <header class="top">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 64 64" aria-hidden="true">
+        <rect x="3" y="3" width="58" height="58" rx="14" fill="#2F3B33"/>
+        <rect x="13" y="15" width="38" height="9" rx="2" fill="#A6DCB8"/>
+        <rect x="13" y="27.5" width="38" height="9" rx="2" fill="#F6E3A3"/>
+        <rect x="13" y="40" width="38" height="9" rx="2" fill="#F3BEBE"/>
+        <rect x="27" y="18" width="10" height="3" rx="1.5" fill="#2F3B33"/>
+        <rect x="27" y="30.5" width="10" height="3" rx="1.5" fill="#2F3B33"/>
+        <rect x="27" y="43" width="10" height="3" rx="1.5" fill="#2F3B33"/>
+      </svg>
+      <div class="word">
+        <div class="logo">APP<span>DRAWER</span></div>
+        <h1 id="title">앱 서랍</h1>
+      </div>
+    </div>
+    <div class="clock"><b id="time">--:--</b><small id="date"></small></div>
+  </header>
+
+  <section class="shelf">
+    <div class="shelf-label" id="shelfLabel"></div>
+    <div class="row" id="row"></div>
+  </section>
+
+  <nav class="dock" id="dock"></nav>
+
+  <footer class="bottom">
+    <div class="keys"><kbd>←</kbd><kbd>→</kbd> 앱 선택 · <kbd>↑</kbd><kbd>↓</kbd> 폴더 · <kbd>Enter</kbd> 실행 · <kbd>I</kbd> 설명 · <kbd>Esc</kbd> 홈</div>
+    <div class="acts">
+      <button id="install" style="display:none">📲 앱으로 설치</button>
+      <button id="reload">⟳ 새로고침</button>
+      <a id="addLink" href="#" target="_blank" rel="noopener">＋ 앱 추가</a>
+    </div>
+  </footer>
+</div>
+
+<div id="viewer">
+  <div class="vbar" id="vbar">
+    <button class="home" id="vHome">⌂ 홈</button>
+    <div class="vname" id="vName"></div>
+    <button id="vInfo" class="vinfo" title="앱 설명"><svg viewBox="0 0 24 24" fill="none" stroke="#7E8781" stroke-width="3" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><line x1="12" y1="7.6" x2="12" y2="12.4"/><line x1="12" y1="16.4" x2="12" y2="16.5" stroke-width="3.6"/></svg></button>
+    <button id="vReload" title="다시 시작">⟳</button>
+    <button id="vFull" title="전체화면">⛶ 전체화면</button>
+    <a id="vNew" target="_blank" rel="noopener" title="새 탭에서 열기">↗ 새 탭</a>
+  </div>
+  <iframe id="frame" allow="fullscreen; autoplay; clipboard-read; clipboard-write; microphone; camera" allowfullscreen></iframe>
+</div>
+
+<div id="pop">
+  <div class="card" role="dialog" aria-modal="true">
+    <div class="head">
+      <div class="ic" id="pIc"></div>
+      <div><h2 id="pName"></h2><div class="fd" id="pFolder"></div></div>
+    </div>
+    <div class="body" id="pDesc"></div>
+    <div class="foot">
+      <button class="cl" id="pClose">닫기</button>
+      <button class="go" id="pGo">▶ 실행</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================
+   앱 서랍 — apps/ 폴더 안의 HTML 파일을 자동으로 읽어 아이콘으로 보여줌
+   - apps/<폴더이름>/<앱이름>.html  →  폴더 = 하단 동그라미, 파일 = 타일
+   - 아이콘·색·설명은 apps/settings.js 에서 지정
+   ========================================================= */
+const PALETTE = ['#A6DCB8','#C9E7AE','#F6E3A3','#F3BEBE','#CFEBD8','#E3F1D2','#FAEFCB','#F8DADA'];
+const LS = { cache:'appdrawer-cache', recent:'appdrawer-recent' };
+
+const S = {
+  settings:{}, apps:[], folders:[],
+  folder:'전체', sel:0, focus:'tiles', dockSel:0,
+  repo:null, current:null
+};
+const $ = id => document.getElementById(id);
+const store = {
+  get(k,d){ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):d }catch(e){ return d } },
+  set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)) }catch(e){} }
+};
+
+/* ---------- 시계 ---------- */
+function tick(){
+  const n=new Date(), w='일월화수목금토'[n.getDay()];
+  $('time').textContent = String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');
+  $('date').textContent = `${n.getMonth()+1}월 ${n.getDate()}일 (${w})`;
+}
+tick(); setInterval(tick,10000);
+
+/* ---------- 저장소 정보 알아내기 ---------- */
+function detectRepo(){
+  const s=S.settings;
+  if(s.repo && s.repo.includes('/')){ const [owner,name]=s.repo.split('/'); return {owner,name,branch:s.branch||null}; }
+  const h=location.hostname;
+  if(h.endsWith('.github.io')){
+    const owner=h.replace('.github.io','');
+    const seg=location.pathname.split('/').filter(Boolean)[0];
+    const name=(seg && !seg.endsWith('.html')) ? seg : h;
+    return {owner,name,branch:s.branch||null};
+  }
+  return null;
+}
+
+/* ---------- 앱 목록 불러오기 ---------- */
+function loadSettings(){
+  // <script>로 읽어서 컴퓨터에서 바로 열어도(file://) 작동함
+  return new Promise(res=>{
+    document.querySelectorAll('script[data-settings]').forEach(x=>x.remove());
+    window.APP_SETTINGS=undefined;
+    const sc=document.createElement('script');
+    sc.src='apps/settings.js?v='+Date.now(); sc.dataset.settings='1';
+    sc.onload=()=>res(window.APP_SETTINGS||{});
+    sc.onerror=()=>res({__missing:true});
+    document.head.appendChild(sc);
+  });
+}
+async function fetchTree(repo){
+  const branches = repo.branch ? [repo.branch] : ['main','master'];
+  for(const b of branches){
+    const r = await fetch(`https://api.github.com/repos/${repo.owner}/${repo.name}/git/trees/${encodeURIComponent(b)}?recursive=1`);
+    if(r.ok){ repo.branch=b; return (await r.json()).tree; }
+    if(r.status===403||r.status===429) throw new Error('limit');
+  }
+  throw new Error('notfound');
+}
+function parseTree(tree){
+  const files=[], dirs=new Set(), images=[];
+  for(const t of tree){
+    if(!t.path.startsWith('apps/')) continue;
+    const rel=t.path.slice(5), parts=rel.split('/');
+    if(t.type==='tree' && parts.length===1) dirs.add(parts[0]);
+    if(t.type==='blob' && /\.(png|jpe?g|webp|svg)$/i.test(rel)) images.push(rel);
+    if(t.type==='blob' && /\.html?$/i.test(rel) && parts.length<=2){
+      files.push(rel);
+      if(parts.length===2) dirs.add(parts[0]);
+    }
+  }
+  return {files, dirs:[...dirs].filter(d=>d!=='icons'), images};
+}
+
+async function load(force){
+  S.settings = await loadSettings();
+  $('title').textContent = S.settings.title || '앱 서랍';
+  document.title = S.settings.title || '앱 서랍';
+  S.repo = detectRepo();
+
+  let data=null, note='';
+  if(S.repo){
+    try{
+      data = parseTree(await fetchTree(S.repo));
+      store.set(LS.cache,{data,at:Date.now()});
+    }catch(e){
+      const c=store.get(LS.cache,null);
+      if(c){ data=c.data; note = e.message==='limit' ? '잠시 후 새로고침하면 최신 목록이 떠요 (저장된 목록 표시 중)' : '저장된 목록을 보여주는 중이에요'; }
+    }
+  }
+  if(!data){
+    // 깃허브 밖(내 컴퓨터 등)에서 열었을 때: settings.js에 적힌 앱만 보여줌
+    const keys=Object.keys(S.settings.apps||{});
+    data={files:keys, dirs:Object.keys(S.settings.folders||{})};
+    if(!S.repo) note='내 컴퓨터 미리보기: settings.js에 적힌 앱만 보여요';
+  }
+  build(data);
+  if(note && force!==undefined) toast(note);
+  if(S.repo){
+    $('addLink').href=`https://github.com/${S.repo.owner}/${S.repo.name}/upload/${S.repo.branch||'main'}/apps/${S.folder!=='전체'&&S.folder!=='최근'?encodeURIComponent(S.folder):''}`;
+    $('addLink').style.display='';
+  } else $('addLink').style.display='none';
+  openFromHash();
+}
+
+function hashColor(str){ let h=0; for(const c of str) h=(h*31+c.charCodeAt(0))>>>0; return PALETTE[h%PALETTE.length]; }
+function prettyName(file){
+  return file.replace(/\.html?$/i,'').replace(/_/g,' ').replace(/\s*\(?copy\)?\s*$/i,'').replace(/\s{2,}/g,' ').trim();
+}
+
+let IMAGES=new Set();
+function autoImage(path){
+  const base=path.replace(/\.html?$/i,'');
+  for(const ext of ['png','jpg','jpeg','webp','svg']){
+    if(IMAGES.has(base+'.'+ext)) return 'apps/'+(base+'.'+ext).split('/').map(encodeURIComponent).join('/');
+  }
+  return '';
+}
+function build({files,dirs,images}){
+  IMAGES=new Set(images||[]);
+  const st=S.settings, conf=st.apps||{}, hidden=new Set(st.hidden||[]);
+  const folderOrder=Object.keys(st.folders||{});
+  S.apps = files.filter(f=>!hidden.has(f)).map(path=>{
+    const parts=path.split('/'), c=conf[path]||{};
+    const file=parts[parts.length-1];
+    return {
+      path, folder: parts.length===2?parts[0]:'기타',
+      name: c.name || prettyName(file),
+      icon: c.icon || '', color: c.color || hashColor(path),
+      image: c.image ? 'apps/'+c.image.split('/').map(encodeURIComponent).join('/') : autoImage(path),
+      desc: c.desc || '', order: c.order ?? 999
+    };
+  }).sort((a,b)=>a.order-b.order || a.name.localeCompare(b.name,'ko'));
+
+  const all=new Set([...folderOrder, ...dirs, ...S.apps.map(a=>a.folder)]);
+  S.folders=[...all].sort((a,b)=>{
+    const ia=folderOrder.indexOf(a), ib=folderOrder.indexOf(b);
+    return (ia<0?99:ia)-(ib<0?99:ib) || a.localeCompare(b,'ko');
+  });
+  renderDock(); renderRow();
+}
+
+/* ---------- 그리기 ---------- */
+function folderConf(f){ return (S.settings.folders||{})[f]||{}; }
+function visibleApps(){
+  if(S.folder==='전체') return S.apps;
+  if(S.folder==='최근'){
+    const rec=store.get(LS.recent,[]);
+    return rec.map(p=>S.apps.find(a=>a.path===p)).filter(Boolean);
+  }
+  return S.apps.filter(a=>a.folder===S.folder);
+}
+function dockItems(){
+  return [
+    {key:'전체',icon:'▦',color:'#FFFFFF',count:S.apps.length},
+    {key:'최근',icon:'🕘',color:'#FFFFFF',count:null},
+    ...S.folders.map(f=>({key:f,icon:folderConf(f).icon||'📁',color:folderConf(f).color||hashColor('f'+f),count:S.apps.filter(a=>a.folder===f).length}))
+  ];
+}
+function renderDock(){
+  const items=dockItems();
+  $('dock').innerHTML='';
+  items.forEach((it,i)=>{
+    const b=document.createElement('button');
+    b.className='folder'+(it.key===S.folder?' on':'')+(S.focus==='dock'&&i===S.dockSel?' kf':'');
+    b.innerHTML=`<div class="dot" style="background:${it.color}">${it.icon}</div><span>${esc(it.key)}</span>${it.count!==null?`<div class="count">${it.count}개</div>`:''}`;
+    b.onclick=()=>{ setFolder(it.key); S.dockSel=i; };
+    $('dock').appendChild(b);
+  });
+}
+function setFolder(f){
+  S.folder=f; S.sel=0; renderDock(); renderRow();
+  if(S.repo) $('addLink').href=`https://github.com/${S.repo.owner}/${S.repo.name}/upload/${S.repo.branch||'main'}/apps/${f!=='전체'&&f!=='최근'?encodeURIComponent(f):''}`;
+}
+function iconHTML(a){
+  if(a.image) return `<img src="${esc(a.image)}" alt="">`;
+  return a.icon ? `<span class="emoji">${esc(a.icon)}</span>` : `<span class="letter">${esc([...a.name][0]||'?')}</span>`;
+}
+function renderRow(){
+  const list=visibleApps(), row=$('row');
+  $('shelfLabel').innerHTML = `<b>${esc(S.folder)}</b> · ${list.length}개`;
+  row.innerHTML='';
+  if(!list.length && S.settings.__missing && !S.repo){
+    row.innerHTML = `<div class="empty"><b>apps 폴더를 찾지 못했어요.</b><br>압축 파일 안에서 index.html을 바로 열면 이렇게 돼요.<br>① zip 파일 오른쪽 클릭 → <b>모두 압축 풀기</b><br>② 풀린 <b>my-app-launcher</b> 폴더 안의 index.html 열기<br>(index.html 옆에 <b>apps</b> 폴더가 같이 있어야 해요)</div>`;
+    return;
+  }
+  if(!list.length){
+    row.innerHTML = S.folder==='최근'
+      ? `<div class="empty">아직 실행한 앱이 없어요. 앱을 하나 열면 여기에 최근 순서로 쌓여요.</div>`
+      : `<div class="empty"><b>${esc(S.folder)}</b> 폴더가 비어 있어요.<br>깃허브 저장소의 <b>apps/${esc(S.folder==='전체'?'폴더이름':S.folder)}/</b> 안에 HTML 파일을 올리면 1~2분 뒤 여기에 나타나요.<br>오른쪽 아래 <b>＋ 앱 추가</b>를 누르면 바로 올리는 화면으로 가요.</div>`;
+    return;
+  }
+  S.sel=Math.min(S.sel,list.length-1);
+  list.forEach((a,i)=>{
+    const t=document.createElement('div');
+    t.className='tile'+(i===S.sel&&S.focus==='tiles'?' sel':'');
+    t.innerHTML=`
+      <div class="art" style="background:${a.color}">
+        ${iconHTML(a)}
+        <button class="info" title="앱 설명"><svg viewBox="0 0 24 24" fill="none" stroke="#7E8781" stroke-width="3" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><line x1="12" y1="7.6" x2="12" y2="12.4"/><line x1="12" y1="16.4" x2="12" y2="16.5" stroke-width="3.6"/></svg></button>
+      </div>
+      <div class="name">${esc(a.name)}</div>
+      <div class="meta">${esc(a.desc || a.folder)}</div>`;
+    t.querySelector('.art').addEventListener('click',e=>{
+      if(e.target.closest('.info')){ e.stopPropagation(); showInfo(a); return; }
+      if(S.sel===i && S.focus==='tiles') openApp(a);
+      else { S.sel=i; S.focus='tiles'; renderRow(); renderDock(); }
+    });
+    t.querySelector('.art').addEventListener('dblclick',()=>openApp(a));
+    row.appendChild(t);
+  });
+  const s=row.children[S.sel]; if(s) s.scrollIntoView({block:'nearest',inline:'nearest'});
+}
+
+/* ---------- 설명 팝업 ---------- */
+let popApp=null;
+function showInfo(a){
+  popApp=a;
+  $('pIc').style.background=a.color; $('pIc').innerHTML=a.image?`<img src="${esc(a.image)}" alt="" style="width:100%;height:100%;object-fit:cover">`:iconHTML(a).replace('class="emoji"','').replace('class="letter"','style="font-weight:800;font-size:30px"');
+  $('pName').textContent=a.name;
+  $('pFolder').textContent=a.folder+' 폴더';
+  $('pDesc').textContent=a.desc||'아직 설명이 없어요. apps/settings.js에서 "desc"를 적어주면 여기에 보여요.';
+  $('pDesc').classList.toggle('none',!a.desc);
+  $('pGo').style.display = S.current===a ? 'none' : '';
+  $('pop').classList.add('show');
+}
+function hideInfo(){ $('pop').classList.remove('show'); popApp=null; }
+$('pClose').onclick=hideInfo;
+$('pGo').onclick=()=>{ const a=popApp; hideInfo(); openApp(a); };
+$('pop').addEventListener('click',e=>{ if(e.target.id==='pop') hideInfo(); });
+
+/* ---------- 앱 실행 ---------- */
+function appURL(a){ return 'apps/'+a.path.split('/').map(encodeURIComponent).join('/'); }
+function openApp(a,fromHash){
+  if(!a) return;
+  S.current=a;
+  $('vName').textContent=a.name;
+  $('vNew').href=appURL(a);
+  $('frame').src=appURL(a);
+  $('viewer').classList.add('show');
+  const rec=store.get(LS.recent,[]).filter(p=>p!==a.path); rec.unshift(a.path); store.set(LS.recent,rec.slice(0,20));
+  if(!fromHash) history.pushState({app:a.path},'','#app='+encodeURIComponent(a.path));
+  setTimeout(()=>$('frame').focus(),50);
+}
+function closeApp(fromPop){
+  if(!S.current) return;
+  S.current=null;
+  $('viewer').classList.remove('show');
+  $('frame').src='about:blank';
+  if(document.fullscreenElement) document.exitFullscreen().catch(()=>{});
+  if(!fromPop) history.pushState({},'',location.pathname+location.search);
+  renderRow();
+}
+function openFromHash(){
+  const m=location.hash.match(/^#app=(.+)$/);
+  if(m){ const p=decodeURIComponent(m[1]); const a=S.apps.find(x=>x.path===p); if(a){ openApp(a,true); return; } }
+  if(S.current) closeApp(true);
+}
+window.addEventListener('popstate',openFromHash);
+
+$('vHome').onclick=()=>closeApp();
+$('vInfo').onclick=()=>S.current&&showInfo(S.current);
+$('vReload').onclick=()=>{ if(S.current) $('frame').src=appURL(S.current); };
+$('vFull').onclick=()=>{
+  if(document.fullscreenElement) document.exitFullscreen();
+  else $('viewer').requestFullscreen?.().catch(()=>toast('이 기기에서는 전체화면이 안 돼요'));
+};
+document.addEventListener('fullscreenchange',()=>{
+  $('vFull').textContent = document.fullscreenElement ? '⤢ 창 모드' : '⛶ 전체화면';
+});
+$('reload').onclick=()=>load(true).then(()=>toast('목록을 새로 불러왔어요'));
+
+/* ---------- 키보드 (전자칠판·프레젠터용) ---------- */
+document.addEventListener('keydown',e=>{
+  if($('pop').classList.contains('show')){
+    if(e.key==='Escape') hideInfo();
+    if(e.key==='Enter') $('pGo').click();
+    return;
+  }
+  if(S.current){ if(e.key==='Escape' && !document.fullscreenElement) closeApp(); return; }
+  const list=visibleApps(), items=dockItems();
+  if(S.focus==='tiles'){
+    if(e.key==='ArrowRight' && list.length){ S.sel=Math.min(S.sel+1,list.length-1); renderRow(); }
+    else if(e.key==='ArrowLeft' && list.length){ S.sel=Math.max(S.sel-1,0); renderRow(); }
+    else if(e.key==='ArrowDown'){ S.focus='dock'; S.dockSel=Math.max(0,items.findIndex(x=>x.key===S.folder)); renderRow(); renderDock(); }
+    else if(e.key==='Enter' && list[S.sel]) openApp(list[S.sel]);
+    else if((e.key==='i'||e.key==='I'||e.key==='ㅑ') && list[S.sel]) showInfo(list[S.sel]);
+    else return;
+  } else {
+    if(e.key==='ArrowRight'){ S.dockSel=Math.min(S.dockSel+1,items.length-1); setFolder(items[S.dockSel].key); }
+    else if(e.key==='ArrowLeft'){ S.dockSel=Math.max(S.dockSel-1,0); setFolder(items[S.dockSel].key); }
+    else if(e.key==='ArrowUp'||e.key==='Enter'){ S.focus='tiles'; renderDock(); renderRow(); }
+    else return;
+  }
+  e.preventDefault();
+});
+
+/* ---------- 기타 ---------- */
+function esc(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+let tt; function toast(m){ const t=$('toast'); t.textContent=m; t.style.display='block'; clearTimeout(tt); tt=setTimeout(()=>t.style.display='none',2600); }
+
+// 부팅 화면: 처음 접속할 때만 짧게
+(function(){
+  const b=$('boot'); let seen=false;
+  try{ seen=sessionStorage.getItem('appdrawer-boot'); sessionStorage.setItem('appdrawer-boot','1'); }catch(e){}
+  if(seen || location.hash){ b.remove(); return; }
+  setTimeout(()=>{ b.classList.add('out'); setTimeout(()=>b.remove(),450); },1300);
+})();
+/* ---------- PWA: 앱으로 설치 ---------- */
+const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+let installEvt=null;
+if(location.protocol.startsWith('http') && 'serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); installEvt=e; if(!standalone) $('install').style.display=''; });
+window.addEventListener('appinstalled',()=>{ $('install').style.display='none'; toast('설치 완료! 홈 화면에서 앱 서랍을 찾아보세요'); });
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+if(isIOS && !standalone && location.protocol.startsWith('http')) $('install').style.display='';
+$('install').onclick=async()=>{
+  if(installEvt){ installEvt.prompt(); await installEvt.userChoice; installEvt=null; $('install').style.display='none'; }
+  else if(isIOS) toast('사파리 아래쪽 공유 버튼(□↑) → "홈 화면에 추가"를 눌러주세요');
+};
+load();
+</script>
+</body>
+</html>
