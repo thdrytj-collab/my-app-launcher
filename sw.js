@@ -1,6 +1,6 @@
 // 앱 서랍 서비스워커 — 인터넷이 잠깐 끊겨도 마지막으로 열었던 화면·앱을 보여줌
 // 항상 최신 파일을 먼저 받아오고(네트워크 우선), 실패할 때만 저장본을 씀
-const CACHE = 'appdrawer-v2';
+const CACHE = 'appdrawer-v3';
 const SHELL = ['./', './index.html', './apps/settings.js', './manifest.webmanifest', './pwa/icon-192.png', './pwa/icon-512.png'];
 
 self.addEventListener('install', e => {
