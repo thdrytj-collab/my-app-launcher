@@ -186,6 +186,10 @@
     .dock{gap:14px}
     .folder .dot{width:56px;height:56px;font-size:24px}
     .bottom .keys{display:none}
+    .bottom{justify-content:center}
+    .vbar{gap:4px;padding:0 6px}
+    .vbar button,.vbar a{padding:0 9px}
+    .vbar .vlabel{display:none}
     .empty{margin:0 18px;padding:24px}
   }
   @media (min-width:1400px){ :root{--tile:240px} }
@@ -233,6 +237,7 @@
     <div class="keys"><kbd>←</kbd><kbd>→</kbd> 앱 선택 · <kbd>↑</kbd><kbd>↓</kbd> 폴더 · <kbd>Enter</kbd> 실행 · <kbd>I</kbd> 설명 · <kbd>Esc</kbd> 홈</div>
     <div class="acts">
       <button id="install" style="display:none">📲 앱으로 설치</button>
+      <button id="share" title="사이트 주소 공유">🔗 공유</button>
       <button id="reload">⟳ 새로고침</button>
       <a id="addLink" href="#" target="_blank" rel="noopener">＋ 앱 추가</a>
     </div>
@@ -244,6 +249,7 @@
     <button class="home" id="vHome">⌂ 홈</button>
     <div class="vname" id="vName"></div>
     <button id="vInfo" class="vinfo" title="앱 설명"><svg viewBox="0 0 24 24" fill="none" stroke="#7E8781" stroke-width="3" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><line x1="12" y1="7.6" x2="12" y2="12.4"/><line x1="12" y1="16.4" x2="12" y2="16.5" stroke-width="3.6"/></svg></button>
+    <button id="vShare" title="이 앱 주소 공유">🔗<span class="vlabel"> 공유</span></button>
     <button id="vReload" title="다시 시작">⟳</button>
     <button id="vFull" title="전체화면">⛶ 전체화면</button>
     <a id="vNew" target="_blank" rel="noopener" title="새 탭에서 열기">↗ 새 탭</a>
@@ -543,6 +549,23 @@ document.addEventListener('fullscreenchange',()=>{
   $('vFull').textContent = document.fullscreenElement ? '⤢ 창 모드' : '⛶ 전체화면';
 });
 $('reload').onclick=()=>load(true).then(()=>toast('목록을 새로 불러왔어요'));
+
+/* ---------- 주소 공유 (앱으로 설치하면 주소창이 없어서) ---------- */
+function siteURL(){ return location.origin + location.pathname; }
+async function shareURL(url, title){
+  if(navigator.share){
+    try{ await navigator.share({ title, url }); return; }
+    catch(e){ if(e.name==='AbortError') return; }
+  }
+  try{ await navigator.clipboard.writeText(url); toast('주소를 복사했어요. 붙여넣기로 보내세요'); return; }catch(e){}
+  const t=document.createElement('textarea'); t.value=url; t.style.position='fixed'; t.style.opacity='0';
+  document.body.appendChild(t); t.select();
+  let ok=false; try{ ok=document.execCommand('copy'); }catch(e){}
+  t.remove();
+  toast(ok ? '주소를 복사했어요. 붙여넣기로 보내세요' : url);
+}
+$('share').onclick=()=>shareURL(siteURL(), S.settings.title || '앱 서랍');
+$('vShare').onclick=()=>{ if(S.current) shareURL(siteURL()+'#app='+encodeURIComponent(S.current.path), S.current.name); };
 
 /* ---------- 키보드 (전자칠판·프레젠터용) ---------- */
 document.addEventListener('keydown',e=>{
