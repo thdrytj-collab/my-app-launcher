@@ -251,8 +251,8 @@
     <button id="vInfo" class="vinfo" title="앱 설명"><svg viewBox="0 0 24 24" fill="none" stroke="#7E8781" stroke-width="3" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><line x1="12" y1="7.6" x2="12" y2="12.4"/><line x1="12" y1="16.4" x2="12" y2="16.5" stroke-width="3.6"/></svg></button>
     <button id="vShare" title="이 앱 주소 공유">🔗<span class="vlabel"> 공유</span></button>
     <button id="vReload" title="다시 시작">⟳</button>
-    <button id="vFull" title="전체화면">⛶ 전체화면</button>
-    <a id="vNew" target="_blank" rel="noopener" title="새 탭에서 열기">↗ 새 탭</a>
+    <button id="vFull" title="전체화면">⛶<span class="vlabel"> 전체화면</span></button>
+    <a id="vNew" target="_blank" rel="noopener" title="새 탭에서 열기">↗<span class="vlabel"> 새 탭</span></a>
   </div>
   <iframe id="frame" allow="fullscreen; autoplay; clipboard-read; clipboard-write; microphone; camera" allowfullscreen></iframe>
 </div>
@@ -546,7 +546,7 @@ $('vFull').onclick=()=>{
   else $('viewer').requestFullscreen?.().catch(()=>toast('이 기기에서는 전체화면이 안 돼요'));
 };
 document.addEventListener('fullscreenchange',()=>{
-  $('vFull').textContent = document.fullscreenElement ? '⤢ 창 모드' : '⛶ 전체화면';
+  $('vFull').innerHTML = document.fullscreenElement ? '⤢<span class="vlabel"> 창 모드</span>' : '⛶<span class="vlabel"> 전체화면</span>';
 });
 $('reload').onclick=()=>load(true).then(()=>toast('목록을 새로 불러왔어요'));
 
