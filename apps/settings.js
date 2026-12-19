@@ -25,6 +25,11 @@ window.APP_SETTINGS = {
       "icon": "🤖",
       "color": "#C9E7AE",
       "desc": "4학년 도덕 8단원"
+    },
+    "일상/하이야 육아기록.html": {
+      "icon": "🍼",
+      "color": "#F6E3A3",
+      "desc": "말로 남기는 수유·잠·기저귀·성장 기록"
     }
   },
   "hidden": []
