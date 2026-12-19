@@ -10,7 +10,7 @@
 <style>
 :root{
   --bg:#0a0a0a;--panel:#111;--line:#222;--line2:#2c2c2c;--dim:#6e6e6e;--mid:#a8a8a8;--text:#efefef;
-  --y:#F7C948;--g:#5ED17A;--b:#4FA3FF;--r:#FF5B4F;
+  --y:#F7C948;--o:#FF9F45;--g:#5ED17A;--b:#4FA3FF;--r:#FF5B4F;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{background:var(--bg);color:var(--text);font-family:Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
@@ -46,7 +46,7 @@ header{display:flex;align-items:center;justify-content:space-between;padding:18p
 
 
 /* 빠른 기록 */
-.quick{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--line)}
+.quick{display:grid;grid-template-columns:repeat(5,1fr);border-bottom:1px solid var(--line)}
 .quick button{height:68px;border-right:1px solid var(--line);display:flex;align-items:center;justify-content:center;gap:9px;font-size:19px;font-weight:800;position:relative}
 .quick button:last-child{border-right:0}
 .quick button i{width:14px;height:14px;background:var(--c)}
@@ -100,6 +100,7 @@ header{display:flex;align-items:center;justify-content:space-between;padding:18p
 .lane .lab i{width:10px;height:10px;background:var(--c)}
 .track{position:relative;height:34px;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(12.5% - 1px),#1a1a1a calc(12.5% - 1px),#1a1a1a 12.5%)}
 .lane.tall .track{height:110px}
+.lane.mid .track{height:80px}
 .ruler{display:grid;grid-template-columns:72px 1fr}
 .ruler .ticks{position:relative;height:22px}
 .ruler .ticks span{position:absolute;top:5px;transform:translateX(-50%);font-size:11px;color:var(--dim)}
@@ -122,9 +123,9 @@ header{display:flex;align-items:center;justify-content:space-between;padding:18p
 .week .row .d{font-size:13px;color:var(--mid)}
 .week .row .d b{color:var(--text)}
 .week .row .t{font-size:13px;text-align:right;color:var(--y);font-weight:700}
-.mini{position:relative;height:30px}
-.mini div{position:absolute;left:0;right:0;height:5px}
-.mini div:nth-child(1){top:1px}.mini div:nth-child(2){top:9px}.mini div:nth-child(3){top:17px}.mini div:nth-child(4){top:25px}
+.mini{position:relative;height:32px}
+.mini div{position:absolute;left:0;right:0;height:4px}
+.mini div:nth-child(1){top:1px}.mini div:nth-child(2){top:7px}.mini div:nth-child(3){top:13px}.mini div:nth-child(4){top:19px}.mini div:nth-child(5){top:25px}
 .mini span{position:absolute;top:0;bottom:0;min-width:2px;background:var(--c)}
 
 .log{max-height:360px;overflow:auto;border-top:1px solid var(--line)}
@@ -203,7 +204,7 @@ header{display:flex;align-items:center;justify-content:space-between;padding:18p
 
   <section class="stats">
     <div class="stat" style="--c:var(--y)"><div class="k">마지막 수유</div><div class="v num" id="sLast">-</div><div class="s" id="sLastSub"></div></div>
-    <div class="stat" style="--c:var(--g)"><div class="k">먹은 양</div><div class="v num" id="sTotal">0<small>ml</small></div><div class="s" id="sTotalSub"></div><div class="gauge"><i id="gTotal" style="transform:scaleX(0)"></i></div></div>
+    <div class="stat" style="--c:var(--g)"><div class="k">먹은 양 (분유+유축)</div><div class="v num" id="sTotal">0<small>ml</small></div><div class="s" id="sTotalSub"></div><div class="gauge"><i id="gTotal" style="transform:scaleX(0)"></i></div></div>
     <div class="stat" style="--c:var(--b)"><div class="k">잠</div><div class="v num" id="sSleep">-</div><div class="s" id="sSleepSub"></div></div>
     <div class="stat" style="--c:var(--r)"><div class="k">기저귀</div><div class="v num" id="sDiaper">0<small>회</small></div><div class="s" id="sDiaperSub"></div></div>
   </section>
@@ -211,6 +212,7 @@ header{display:flex;align-items:center;justify-content:space-between;padding:18p
 
   <section class="quick" id="quick">
     <button data-q="formula" style="--c:var(--y)"><i></i>분유<small id="qF"></small></button>
+    <button data-q="pumped" style="--c:var(--o)"><i></i>유축<small id="qP"></small></button>
     <button data-q="breast" style="--c:var(--g)"><i></i>모유<small id="qB"></small></button>
     <button data-q="sleep" style="--c:var(--b)" id="qSBtn"><i></i>잠<small id="qS"></small></button>
     <button data-q="diaper" style="--c:var(--r)"><i></i>기저귀<small id="qD"></small></button>
@@ -236,6 +238,7 @@ header{display:flex;align-items:center;justify-content:space-between;padding:18p
     <button data-g="length" style="--c:#fff">키</button>
     <button data-g="head" style="--c:#fff">머리둘레</button>
     <button data-g="feed" style="--c:var(--y)">하루 수유량</button>
+    <button data-g="breastT" style="--c:var(--g)">하루 모유 시간</button>
     <button data-g="sleepT" style="--c:var(--b)">하루 잠</button>
     <span class="sp"></span><button class="add" id="gAdd">+ 재기</button>
   </div>
@@ -274,7 +277,7 @@ header{display:flex;align-items:center;justify-content:space-between;padding:18p
   <div class="help">
     <b>말하는 예</b><br>
     하이야, 분유 120 먹었어 · 하이야, 30분 전에 분유 90<br>
-    하이야, 모유 왼쪽 15분 · 하이야, 유축 60<br>
+    하이야, 모유 왼쪽 15분 · 하이야, 유축 60 먹였어<br>
     하이야, 재웠어 → 하이야, 깼어<br>
     하이야, 기저귀 대변 · 하이야, 방금 거 취소<br>
     하이야, 마지막으로 언제 먹었어? · 하이야, 오늘 얼마나 먹었어?
@@ -308,7 +311,7 @@ header{display:flex;align-items:center;justify-content:space-between;padding:18p
 <div class="modal" id="edModal"><div class="box">
   <h3>기록 고치기</h3>
   <label>종류</label>
-  <select id="eType"><option value="formula">분유</option><option value="breast">모유</option><option value="sleep">잠</option><option value="diaper">기저귀</option><option value="weight">몸무게(kg)</option><option value="length">키(cm)</option><option value="head">머리둘레(cm)</option></select>
+  <select id="eType"><option value="formula">분유</option><option value="pumped">유축 수유(ml)</option><option value="breast">모유(분)</option><option value="sleep">잠</option><option value="diaper">기저귀</option><option value="weight">몸무게(kg)</option><option value="length">키(cm)</option><option value="head">머리둘레(cm)</option></select>
   <label>시작 시각</label><input id="eStart" type="datetime-local">
   <label id="eEndL">끝난 시각 (잠)</label><input id="eEnd" type="datetime-local">
   <label>양(ml) · 값(kg/cm)</label><input id="eAmt" type="number" step="any" inputmode="decimal">
@@ -388,6 +391,7 @@ function parseCommand(raw,now){
   if(/(언제|얼마|몇|총|합계|알려)/.test(t)&&!hasNum){
     let q='total';
     if(/언제/.test(t)) q=/(기저귀|소변|대변|똥|쉬)/.test(t)?'diaperLast':'last';
+    else if(/(모유|직수)/.test(t)) q='breast';
     else if(/(기저귀|소변|대변|똥|쉬|오줌)/.test(t)) q='diaper';
     else if(/(몸무게|체중|(^|\s)키(?!로)|머리\s*둘레|성장)/.test(t)) q='growth';
     else if(/(잠|잤|자고|재웠)/.test(t)) q='sleep';
@@ -420,24 +424,25 @@ function parseCommand(raw,now){
     return {kind:'add',rec:{type:'diaper',start:T.time,end:null,amount:null,dur:null,side:'',detail},
       say:`기저귀 ${detail}, ${spokenTime(T.time)}에 기록했어요.`};
   }
+  if(/유축/.test(t)||(/(모유|젖)/.test(t)&&/\d+\s*ml/.test(t))){
+    const amount=extractAmount(t);
+    const rec={type:'pumped',start:T.time,end:null,amount,dur:null,side:'',detail:''};
+    if(amount==null) return {kind:'ask',field:'amount',rec,say:'유축 몇 ml 먹였어요?'};
+    return {kind:'add',rec,say:`유축 ${amount}ml, ${spokenTime(T.time)}에 기록했어요.`};
+  }
   if(/(분유|젖병|우유)/.test(t)&&!/(모유|유축)/.test(t)){
     const amount=extractAmount(t);
     const rec={type:'formula',start:T.time,end:null,amount,dur:null,side:'',detail:''};
-    if(amount==null) return {kind:'ask',rec,say:'분유 몇 ml 먹었어요?'};
+    if(amount==null) return {kind:'ask',field:'amount',rec,say:'분유 몇 ml 먹었어요?'};
     return {kind:'add',rec,say:`분유 ${amount}ml, ${spokenTime(T.time)}에 기록했어요.`};
   }
-  if(/(모유|유축|직수|젖|수유)/.test(t)){
+  if(/(모유|직수|젖|수유)/.test(t)){
     const D=extractDur(t); t=D.t;
-    const amount=/ml/.test(t)||/유축/.test(t)?extractAmount(t):null;
-    if(/유축/.test(t)||amount!=null){
-      const rec={type:'breast',start:T.time,end:null,amount,dur:D.dur,side:'',detail:'유축'};
-      if(amount==null) return {kind:'ask',rec,say:'유축 모유 몇 ml 먹었어요?'};
-      return {kind:'add',rec,say:`유축 모유 ${amount}ml, ${spokenTime(T.time)}에 기록했어요.`};
-    }
     const side=/(양쪽|양 쪽|둘\s*다)/.test(t)?'양쪽':/(왼|좌)/.test(t)?'왼쪽':/(오른|우측)/.test(t)?'오른쪽':'';
-    const start=T.explicit?T.time:now-(D.dur||0)*6e4;
-    return {kind:'add',rec:{type:'breast',start,end:null,amount:null,dur:D.dur,side,detail:'직수'},
-      say:`모유${side?' '+side:''}${D.dur?' '+D.dur+'분':''}, 기록했어요.`};
+    const rec={type:'breast',start:T.time,end:null,amount:null,dur:D.dur,side,detail:'직수'};
+    if(!D.dur) return {kind:'ask',field:'dur',explicit:T.explicit,rec,say:`모유${side?' '+side:''} 몇 분 먹였어요?`};
+    if(!T.explicit) rec.start=now-D.dur*6e4;
+    return {kind:'add',rec,say:`모유${side?' '+side:''} ${D.dur}분, 기록했어요.`};
   }
   if(/(재웠|잠들|잠\s*들|자기\s*시작|잠\s*시작|잤|자는\s*중|낮잠|밤잠|잔다|자요|재움|잠\s*자)/.test(t)){
     const D=extractDur(t);
@@ -456,11 +461,13 @@ function parseCommand(raw,now){
 /* =========================================================
    저장 · 동기화
    ========================================================= */
-const TYPES={formula:{n:'분유',c:'var(--y)'},breast:{n:'모유',c:'var(--g)'},sleep:{n:'잠',c:'var(--b)'},diaper:{n:'기저귀',c:'var(--r)'},weight:{n:'몸무게',c:'#e8e8e8'},length:{n:'키',c:'#e8e8e8'},head:{n:'머리둘레',c:'#e8e8e8'}};
+const TYPES={formula:{n:'분유',c:'var(--y)'},pumped:{n:'유축',c:'var(--o)'},breast:{n:'모유',c:'var(--g)'},sleep:{n:'잠',c:'var(--b)'},diaper:{n:'기저귀',c:'var(--r)'},weight:{n:'몸무게',c:'#e8e8e8'},length:{n:'키',c:'#e8e8e8'},head:{n:'머리둘레',c:'#e8e8e8'}};
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let cfg=store.get('hy_cfg',{url:'',key:'',who:'아빠'});
 let records=store.get('hy_recs',[]);
 let ops=store.get('hy_ops',[]);
+function migrate(list,push){return list.map(r=>{if(r.type==='breast'&&r.detail==='유축'){const n={...r,type:'pumped',detail:''};if(push)ops.push({op:'upd',rec:n});return n;}return r;});}
+records=migrate(records,true);
 let fresh=new Set(), firstPaint=true;
 const DAY=864e5;
 const sod=ts=>{const d=new Date(ts);d.setHours(0,0,0,0);return d.getTime()};
@@ -501,7 +508,7 @@ async function sync(){
     }
     const before=new Set(records.map(x=>x.id));
     for(const x of list) if(!before.has(x.id)) fresh.add(x.id);
-    records=list;persist();render();
+    const before2=ops.length;records=migrate(list,true);persist();render();if(ops.length>before2)setTimeout(sync,500);
     const t=new Date();setSync('ok',`시트 연결됨 ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}`);
   }catch(e){
     setSync('err',e.message==='key'?'비밀번호 틀림':`연결 안 됨 · 대기 ${ops.length}건`);
@@ -522,7 +529,8 @@ function recEnd(r,now){
 }
 function describe(r){
   if(r.type==='formula') return `분유 ${r.amount??'?'}ml`;
-  if(r.type==='breast') return r.detail==='유축'?`모유(유축) ${r.amount??'?'}ml`:`모유 ${r.side?r.side+' ':''}${r.dur?r.dur+'분':''}`.trim();
+  if(r.type==='pumped') return `유축 ${r.amount??'?'}ml`;
+  if(r.type==='breast') return `모유 ${r.side?r.side+' ':''}${r.dur?r.dur+'분':''}`.trim();
   if(r.type==='sleep') return r.end?`잠 ${fmtDur((r.end-r.start)/6e4)} (~${hm(r.end)})`:'잠 · 자는 중';
   if(r.type==='weight') return `몸무게 ${r.amount}kg`;
   if(r.type==='length') return `키 ${r.amount}cm`;
@@ -530,7 +538,9 @@ function describe(r){
   return `기저귀 ${r.detail||''}`.trim();
 }
 function dayRecs(d0){const d1=d0+DAY,now=Date.now();return records.filter(r=>r.start<d1&&recEnd(r,now)>=d0);}
-function feedMl(list){return list.reduce((s,r)=>s+((r.type==='formula'||r.type==='breast')&&r.amount?r.amount:0),0);}
+const FEED={formula:1,pumped:1,breast:1};
+function feedMl(list){return list.reduce((s,r)=>s+((r.type==='formula'||r.type==='pumped')&&r.amount?r.amount:0),0);}
+function breastMin(list){return list.filter(r=>r.type==='breast').reduce((s,r)=>s+(r.dur||0),0);}
 function sleepMin(list,d0){const now=Date.now();return list.filter(r=>r.type==='sleep').reduce((s,r)=>s+Math.max(0,Math.min(recEnd(r,now),d0+DAY)-Math.max(r.start,d0))/6e4,0);}
 
 function render(){
@@ -540,13 +550,13 @@ function render(){
   $('todayBtn').style.visibility=d0===today?'hidden':'visible';
 
   // 요약
-  const feeds=records.filter(r=>(r.type==='formula'||r.type==='breast')&&r.start<=now).sort((a,b)=>b.start-a.start);
+  const feeds=records.filter(r=>FEED[r.type]&&r.start<=now).sort((a,b)=>b.start-a.start);
   if(feeds[0]){$('sLast').innerHTML=fmtDur((now-feeds[0].start)/6e4).replace(/(\d+)/g,'$1')+'<small>전</small>';$('sLastSub').textContent=`${hm(feeds[0].start)} ${describe(feeds[0])}`;}
   else{$('sLast').textContent='-';$('sLastSub').textContent='아직 기록 없음';}
   const ml=feedMl(list);
   $('sTotal').innerHTML=`${ml}<small>ml</small>`;
-  const nf=list.filter(r=>r.type==='formula').length,nb=list.filter(r=>r.type==='breast').length;
-  $('sTotalSub').textContent=`분유 ${nf}회 · 모유 ${nb}회`;
+  const nf=list.filter(r=>r.type==='formula').length,np=list.filter(r=>r.type==='pumped').length,nb=list.filter(r=>r.type==='breast').length;
+  $('sTotalSub').textContent=`분유 ${nf} · 유축 ${np} · 모유 ${nb}회 ${breastMin(list)}분`;
   let maxMl=1;for(let i=0;i<7;i++)maxMl=Math.max(maxMl,feedMl(dayRecs(today-i*DAY)));
   $('gTotal').style.transform=`scaleX(${Math.min(1,ml/maxMl)})`;
   const sm=sleepMin(list,d0);
@@ -562,14 +572,14 @@ function render(){
   const animCls=r=>(firstPaint||fresh.has(r.id))?'':' noanim';
   const delay=(i)=>firstPaint?`animation-delay:${i*40}ms;`:'';
   let html='';
-  ['formula','breast','sleep','diaper'].forEach(type=>{
+  ['formula','pumped','breast','sleep','diaper'].forEach(type=>{
     const items=list.filter(r=>r.type===type);
     let bars='';
     items.forEach((r,i)=>{
       const c=`--c:${TYPES[type].c};`;
-      if(type==='formula'){
-        const h=Math.max(8,Math.min(1,(r.amount||60)/200)*88);
-        bars+=`<div class="bar v${animCls(r)}" style="${c}${delay(i)}left:${pct(r.start)}%;height:${h}px"><b>${r.amount??'?'}</b></div>`;
+      if(type==='formula'||type==='pumped'){
+        const h=Math.max(8,Math.min(1,(r.amount||60)/200)*(type==='pumped'?62:88));
+        bars+=`<div class="bar v${animCls(r)}" style="${c}${delay(i)}left:${pct(r.start)}%;height:${h}px"><b style="color:${TYPES[type].c}">${r.amount??'?'}</b></div>`;
       }else if(type==='diaper'){
         const h=/대변/.test(r.detail)?22:12;
         const col=/대변/.test(r.detail)&&/소변/.test(r.detail)?'background:linear-gradient(var(--r) 50%,#ff9a8f 50%);':'';
@@ -580,7 +590,7 @@ function render(){
         bars+=`<div class="bar h${isOpen?' open':''}${animCls(r)}" style="${c}${delay(i)}left:${s}%;width:${Math.max(.4,e-s)}%"></div>`;
       }
     });
-    html+=`<div class="lane${type==='formula'?' tall':''}" style="--c:${TYPES[type].c}"><div class="lab"><i></i>${TYPES[type].n}</div><div class="track">${bars}</div></div>`;
+    html+=`<div class="lane${type==='formula'?' tall':type==='pumped'?' mid':''}" style="--c:${TYPES[type].c}"><div class="lab"><i></i>${TYPES[type].n}</div><div class="track">${bars}</div></div>`;
   });
   let ticks='';for(let h=0;h<=24;h+=3)ticks+=`<span style="left:${h/24*100}%">${h}</span>`;
   html+=`<div class="ruler"><div></div><div class="ticks">${ticks}</div></div>`;
@@ -598,7 +608,7 @@ function render(){
   for(let i=0;i<7;i++){
     const day=today-i*DAY,L=dayRecs(day),D=new Date(day);
     const sub=t=>L.filter(r=>r.type===t).map(r=>{const s=Math.max(0,(r.start-day)/DAY*100),e=Math.min(100,(recEnd(r,now)-day)/DAY*100);return `<span style="--c:${TYPES[t].c};left:${s}%;width:${Math.max(.5,e-s)}%"></span>`}).join('');
-    wk+=`<div class="row${day===d0?' sel':''}" data-d="${day}"><div class="d"><b>${D.getMonth()+1}/${D.getDate()}</b> ${WD[D.getDay()]}</div><div class="mini"><div>${sub('formula')}</div><div>${sub('breast')}</div><div>${sub('sleep')}</div><div>${sub('diaper')}</div></div><div class="t num">${feedMl(L)}ml</div></div>`;
+    wk+=`<div class="row${day===d0?' sel':''}" data-d="${day}"><div class="d"><b>${D.getMonth()+1}/${D.getDate()}</b> ${WD[D.getDay()]}</div><div class="mini"><div>${sub('formula')}</div><div>${sub('pumped')}</div><div>${sub('breast')}</div><div>${sub('sleep')}</div><div>${sub('diaper')}</div></div><div class="t num">${feedMl(L)}ml</div></div>`;
   }
   $('week').innerHTML=wk;
 
@@ -629,9 +639,9 @@ function say(text){
 }
 function setAwait(fn,ms=9000){
   awaiting=fn;clearTimeout(awaitTimer);setStatus('wake','듣고 있어요 · 바로 말해 주세요');
-  awaitTimer=setTimeout(()=>{awaiting=null;if(listening)setStatus('on',"'하이야' 하고 불러 주세요");},ms);
+  awaitTimer=setTimeout(clearAwait,ms);
 }
-function clearAwait(){awaiting=null;clearTimeout(awaitTimer);if(listening)setStatus('on',"'하이야' 하고 불러 주세요");}
+function clearAwait(){awaiting=null;clearTimeout(awaitTimer);if(listening)setStatus('on',"'하이야' 하고 불러 주세요");else setStatus('','듣기 꺼짐 · 오른쪽 버튼을 눌러 시작');}
 
 function spin(){
   if(!listening||speaking||rec) return;
@@ -693,10 +703,17 @@ function handle(text){
   if(r.kind==='ask'){
     say(r.say);
     setAwait(ans=>{
-      const n=extractAmount(normalize(ans));
-      if(n==null){say('양을 못 알아들었어요. 기록 목록에서 직접 고쳐 주세요.');addRec(r.rec,text);return;}
+      const nt=normalize(ans);
+      if(r.field==='dur'){
+        const D=extractDur(nt);const n=D.dur??extractAmount(nt);
+        if(n==null){say('시간을 못 알아들었어요. 아래 모유 버튼으로 넣어 주세요.');return;}
+        r.rec.dur=n;if(!r.explicit)r.rec.start=Date.now()-n*6e4;addRec(r.rec,text+' / '+ans);
+        say(`모유${r.rec.side?' '+r.rec.side:''} ${n}분 기록했어요.`);return;
+      }
+      const n=extractAmount(nt);
+      if(n==null){say('양을 못 알아들었어요. 아래 버튼으로 넣어 주세요.');return;}
       r.rec.amount=n;addRec(r.rec,text+' / '+ans);
-      say(`${r.rec.type==='formula'?'분유':'유축 모유'} ${n}ml 기록했어요.`);
+      say(`${TYPES[r.rec.type].n} ${n}ml 기록했어요.`);
     },12000);
     return;
   }
@@ -714,7 +731,7 @@ function handle(text){
   if(r.kind==='query'){
     const t0=sod(now),L=dayRecs(t0);
     if(r.q==='last'){
-      const f=records.filter(x=>(x.type==='formula'||x.type==='breast')&&x.start<=now).sort((a,b)=>b.start-a.start)[0];
+      const f=records.filter(x=>FEED[x.type]&&x.start<=now).sort((a,b)=>b.start-a.start)[0];
       say(f?`마지막 수유는 ${fmtDur((now-f.start)/6e4)} 전, ${spokenTime(f.start)}에 ${describe(f)}예요.`:'아직 수유 기록이 없어요.');
     }else if(r.q==='diaperLast'){
       const f=records.filter(x=>x.type==='diaper').sort((a,b)=>b.start-a.start)[0];
@@ -728,9 +745,13 @@ function handle(text){
     }else if(r.q==='sleep'){
       const open=records.find(x=>x.type==='sleep'&&!x.end);
       say(`오늘 잔 시간은 ${fmtDur(sleepMin(L,t0))}이에요.${open?` 지금 ${fmtDur((now-open.start)/6e4)}째 자고 있어요.`:''}`);
+    }else if(r.q==='breast'){
+      const L2=dayRecs(t0).filter(x=>x.type==='breast');const last=records.filter(x=>x.type==='breast').sort((a,b)=>b.start-a.start)[0];
+      say(`오늘 모유는 ${L2.length}번, 모두 ${breastMin(L2)}분 먹였어요.${last?` 마지막은 ${describe(last)}예요.`:''}`);
     }else{
-      const n=L.filter(x=>x.type==='formula'||x.type==='breast').length;
-      say(`오늘 ${n}번 먹었고, 양은 모두 ${feedMl(L)}ml예요.`);
+      const nf=L.filter(x=>x.type==='formula'),np=L.filter(x=>x.type==='pumped'),nb=L.filter(x=>x.type==='breast');
+      const ml=a=>a.reduce((s,x)=>s+(x.amount||0),0);
+      say(`오늘 분유 ${nf.length}번 ${ml(nf)}ml, 유축 ${np.length}번 ${ml(np)}ml, 모유 ${nb.length}번 ${breastMin(L)}분 먹었어요.`);
     }
     return;
   }
@@ -802,10 +823,14 @@ function drawQuick(){
   if(qType==='formula'){
     b+=`<label>양 (누르면 바로 기록)</label><div class="chips">`+[60,80,100,120,140,160,180,200].map(v=>`<button class="chip big${v===lastAmt?' last':''}" data-act="formula" data-v="${v}">${v}</button>`).join('')+`</div>`;
     b+=`<label>직접 입력 (ml)</label><div class="qrow"><input id="qNum" type="number" inputmode="numeric" placeholder="예: 110"><button class="chip big" data-act="formulaNum">기록</button></div>`;
+  }else if(qType==='pumped'){
+    b+=`<label>먹인 양 (누르면 바로 기록)</label><div class="chips">`+[30,40,50,60,80,100,120,140].map(v=>`<button class="chip big${v===lastPump?' last':''}" data-act="pump" data-v="${v}">${v}</button>`).join('')+`</div>`;
+    b+=`<label>직접 입력 (ml)</label><div class="qrow"><input id="qNum" type="number" inputmode="numeric" placeholder="예: 70"><button class="chip big" data-act="pumpNum">기록</button></div>`;
   }else if(qType==='breast'){
     b+=`<label>방향</label><div class="chips">`+['왼쪽','오른쪽','양쪽'].map(v=>`<button class="chip${qSide===v?' sel':''}" data-side="${v}">${v}</button>`).join('')+`</div>`;
-    b+=`<label>먹인 시간 (누르면 바로 기록)</label><div class="chips">`+[5,10,15,20,25,30].map(v=>`<button class="chip big" data-act="breast" data-v="${v}">${v}분</button>`).join('')+`</div>`;
-    b+=`<label>유축 모유 (ml)</label><div class="chips">`+[40,60,80,100,120].map(v=>`<button class="chip big${v===lastPump?' last':''}" data-act="pump" data-v="${v}">${v}</button>`).join('')+`</div>`;
+    b+=`<label>먹인 시간 (누르면 바로 기록)</label><div class="chips">`+[5,10,15,20,25,30,40].map(v=>`<button class="chip big" data-act="breast" data-v="${v}">${v}분</button>`).join('')+`</div>`;
+    b+=`<label>직접 입력 (분)</label><div class="qrow"><input id="qNum" type="number" inputmode="numeric" placeholder="예: 18"><button class="chip big" data-act="breastNum">기록</button></div>`;
+    b+=`<div class="qnote" style="margin-top:8px">'언제'는 다 먹은 시각이야. 먹인 시간만큼 앞에서부터 막대가 그려져.</div>`;
   }else if(qType==='diaper'){
     b+=`<label>종류 (누르면 바로 기록)</label><div class="chips">`+['소변','대변','소변+대변'].map(v=>`<button class="chip big wide" data-act="diaper" data-v="${v}">${v==='소변+대변'?'둘 다':v}</button>`).join('')+`</div>`;
   }else{
@@ -824,10 +849,12 @@ function commitQuick(act,v){
   if(act==='formula'||act==='formulaNum'){
     if(act==='formulaNum'){v=+$('qNum').value;if(!v||v<=0){$('qNum').focus();return;}}
     addRec({type:'formula',start:t,amount:v},'(손 입력)');store.set('hy_lastAmt',v);note(`분유 ${v}ml · ${hm(t)} 기록`);
-  }else if(act==='breast'){
+  }else if(act==='breast'||act==='breastNum'){
+    if(act==='breastNum'){v=+$('qNum').value;if(!v||v<=0){$('qNum').focus();return;}}
     const st=t-v*6e4;addRec({type:'breast',start:st,dur:v,side:qSide,detail:'직수'},'(손 입력)');note(`모유 ${qSide} ${v}분 · ${hm(st)} 기록`);
-  }else if(act==='pump'){
-    addRec({type:'breast',start:t,amount:v,detail:'유축'},'(손 입력)');store.set('hy_lastPump',v);note(`유축 모유 ${v}ml · ${hm(t)} 기록`);
+  }else if(act==='pump'||act==='pumpNum'){
+    if(act==='pumpNum'){v=+$('qNum').value;if(!v||v<=0){$('qNum').focus();return;}}
+    addRec({type:'pumped',start:t,amount:v},'(손 입력)');store.set('hy_lastPump',v);note(`유축 ${v}ml · ${hm(t)} 기록`);
   }else if(act==='diaper'){
     addRec({type:'diaper',start:t,detail:v},'(손 입력)');note(`기저귀 ${v} · ${hm(t)} 기록`);
   }else if(act==='sleepStart'){
@@ -851,6 +878,8 @@ function renderQuick(){
   const now=Date.now(),t0=sod(now),L=dayRecs(t0);
   const lf=records.filter(r=>r.type==='formula').sort((a,b)=>b.start-a.start)[0];
   $('qF').textContent=lf?hm(lf.start):'';
+  const lp=records.filter(r=>r.type==='pumped').sort((a,b)=>b.start-a.start)[0];
+  $('qP').textContent=lp?hm(lp.start):'';
   const lb=records.filter(r=>r.type==='breast').sort((a,b)=>b.start-a.start)[0];
   $('qB').textContent=lb?hm(lb.start):'';
   const o=openSleep();$('qS').textContent=o?'자는 중':'';$('qSBtn').classList.toggle('on',!!o);
@@ -945,9 +974,9 @@ function drawTrend(kind,W,H){
   const first=records.length?sod(Math.min(...records.map(r=>r.start))):today;
   const n=Math.max(2,Math.min(14,Math.round((today-first)/DAY)+1));
   const days=[];for(let i=n-1;i>=0;i--)days.push(today-i*DAY);
-  const vals=days.map(d=>{const L=dayRecs(d);return kind==='feed'?feedMl(L):+(sleepMin(L,d)/60).toFixed(1);});
-  const col=kind==='feed'?'#F7C948':'#4FA3FF',u=kind==='feed'?'ml':'시간';
-  let y1=Math.max(...vals,kind==='feed'?200:4)*1.15;
+  const vals=days.map(d=>{const L=dayRecs(d).filter(r=>sod(r.start)===d||r.type==='sleep');return kind==='feed'?feedMl(L):kind==='breastT'?breastMin(L):+(sleepMin(L,d)/60).toFixed(1);});
+  const col=kind==='feed'?'#F7C948':kind==='breastT'?'#5ED17A':'#4FA3FF',u=kind==='feed'?'ml':kind==='breastT'?'분':'시간';
+  let y1=Math.max(...vals,kind==='feed'?200:kind==='breastT'?60:4)*1.15;
   const xt=days.map((d,i)=>{const D=new Date(d);return [i,(n>8&&i%2&&i!==n-1)?'':`${D.getMonth()+1}/${D.getDate()}`];});
   const f=frame(W,H,-.3,n-.7,0,y1,xt);
   let g=f.g;
@@ -959,10 +988,10 @@ function drawTrend(kind,W,H){
     if(vals[i]||last) g+=`<text x="${p[0]}" y="${p[1]-10}" fill="${col}" font-size="11" font-weight="700" text-anchor="middle">${vals[i]}</text>`;});
   const svg=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${g}</svg>`;
   const past=vals.slice(0,-1).slice(-7).filter(v=>v>0);
-  const avg=past.length?(kind==='feed'?Math.round(past.reduce((a,b)=>a+b,0)/past.length):+(past.reduce((a,b)=>a+b,0)/past.length).toFixed(1)):'-';
+  const avg=past.length?(kind!=='sleepT'?Math.round(past.reduce((a,b)=>a+b,0)/past.length):+(past.reduce((a,b)=>a+b,0)/past.length).toFixed(1)):'-';
   const mx=Math.max(...vals.slice(0,-1),0);
   const sum=sumCell('오늘 (진행 중)',`${vals[vals.length-1]}<small>${u}</small>`,'아직 하루가 안 끝났어')+sumCell('최근 7일 평균',`${avg}<small>${avg==='-'?'':u}</small>`,'오늘 빼고 계산')+sumCell('가장 많았던 날',`${mx||'-'}<small>${mx?u:''}</small>`,mx?(()=>{const i=vals.indexOf(mx);const D=new Date(days[i]);return `${D.getMonth()+1}/${D.getDate()}`;})():'');
-  const note=kind==='feed'?'분유와 유축 모유를 ml로 더한 값이야. 직접 먹인 모유(분 단위)는 양을 몰라서 빠져 있어. 오늘은 점선.':'하루 동안 잔 시간을 모두 더한 값이야. 자정을 넘긴 잠은 날짜별로 나눠서 계산해. 오늘은 점선.';
+  const note=kind==='feed'?'분유와 유축을 ml로 더한 값이야. 직접 먹인 모유는 양을 알 수 없어서 \'하루 모유 시간\' 탭에 분으로 따로 보여줘. 오늘은 점선.':kind==='breastT'?'직접 먹인 모유 시간을 하루 단위로 더한 값이야. 오늘은 점선.':'하루 동안 잔 시간을 모두 더한 값이야. 자정을 넘긴 잠은 날짜별로 나눠서 계산해. 오늘은 점선.';
   return {svg,sum,note};
 }
 
@@ -970,7 +999,7 @@ function renderGrowth(){
   const box=$('gChart');const W=Math.max(300,Math.round(box.clientWidth||$('tl').clientWidth));const H=W<600?250:320;
   let sigData;
   if(GROWTH[gTab]) sigData=records.filter(r=>r.type===gTab).map(r=>r.id+r.amount+r.start).join();
-  else{const L=records.filter(r=>gTab==='feed'?(r.type==='formula'||r.type==='breast'):r.type==='sleep');sigData=L.map(r=>r.id+(r.amount||'')+r.start+(r.end||'')).join()+sod(Date.now());}
+  else{const L=records.filter(r=>gTab==='feed'?(r.type==='formula'||r.type==='pumped'):gTab==='breastT'?r.type==='breast':r.type==='sleep');sigData=L.map(r=>r.id+(r.amount||'')+r.start+(r.end||'')).join()+sod(Date.now());}
   const sig=[gTab,W,cfg.birth,cfg.sex,sigData].join('|');
   if(sig===gSig)return;gSig=sig;
   const out=GROWTH[gTab]?drawGrowth(gTab,W,H):drawTrend(gTab,W,H);
